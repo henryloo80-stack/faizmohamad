@@ -5,7 +5,9 @@ import subprocess, os, sys
 V = "/tmp/claude-0/s/020431361348/scratchpad/v"
 OUT = sys.argv[1] if len(sys.argv) > 1 else f"{V}/draf.mp4"
 SEG = f"{V}/seg"; os.makedirs(SEG, exist_ok=True)
-FPS, W, H = 30, 576, 1024
+FPS, W, H = 30, 1080, 1920
+K = W / 576  # skala dari koordinat asal 576x1024
+k = lambda v: int(round(v * K))
 IT = "/usr/share/fonts/truetype/liberation/LiberationSerif-Italic.ttf"
 BD = "/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf"
 XF = 0.25  # tempoh transisi
@@ -16,9 +18,9 @@ def esc(s):
 def text(t0, s, y, size, font, t1=None, color="white"):
     """Teks kinetik: muncul + naik sedikit (slide-up) seperti video 3."""
     en = f"gte(t,{t0})" if t1 is None else f"between(t,{t0},{t1})"
-    return (f"drawtext=fontfile={font}:text='{esc(s)}':fontsize={size}:fontcolor={color}"
-            f":x=(w-text_w)/2:y={y}+18*max(0\\,1-(t-{t0})/0.18)"
-            f":alpha='min(1,max(0,(t-{t0})/0.15))':shadowcolor=black@0.6:shadowx=0:shadowy=3"
+    return (f"drawtext=fontfile={font}:text='{esc(s)}':fontsize={k(size)}:fontcolor={color}"
+            f":x=(w-text_w)/2:y={k(y)}+{k(18)}*max(0\\,1-(t-{t0})/0.18)"
+            f":alpha='min(1,max(0,(t-{t0})/0.15))':shadowcolor=black@0.6:shadowx=0:shadowy={k(3)}"
             f":enable='{en}'")
 
 def zexpr(m):
@@ -36,7 +38,8 @@ def zexpr(m):
 
 def zoom(m, fy=0.5, s=f"{W}x{H}"):
     z = zexpr(m)
-    return (f"scale=iw*2:ih*2:flags=lanczos,zoompan=z='{z}':d=1:fps={FPS}:s={s}"
+    sw, sh = (int(x) * 2 for x in s.split("x"))
+    return (f"scale={sw}:{sh}:flags=lanczos,zoompan=z='{z}':d=1:fps={FPS}:s={s}"
             f":x='(iw-iw/zoom)*0.5':y='(ih-ih/zoom)*{fy}'")
 
 AUD = "aresample=44100,aformat=channel_layouts=stereo,loudnorm=I=-15:TP=-1.5:LRA=11,aresample=44100"
@@ -50,7 +53,7 @@ def render(name, src, ss, to, vf, fc=None, hold=0.0):
     else:
         cmd += ["-vf", vf]
     cmd += ["-af", AUD + (",apad" if hold else "")] + (["-t", f"{D+hold:.3f}"] if hold else [])
-    cmd += ["-r", str(FPS), "-c:v", "libx264", "-preset", "fast", "-crf", "17",
+    cmd += ["-r", str(FPS), "-c:v", "libx264", "-preset", "fast", "-crf", "16",
             "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", out]
     subprocess.run(cmd, check=True)
     return out, D + hold
@@ -58,12 +61,12 @@ def render(name, src, ss, to, vf, fc=None, hold=0.0):
 def news(name, ss, to, texts, m):
     """Footage Awani dicrop, diletak atas latar blur + teks kinetik (gaya video 3)."""
     D = to - ss
-    fg = zoom(m, 0.5, "576x324")
+    fg = zoom(m, 0.5, f"{W}x{k(324)}")
     fc = (f"[0:v]crop=576:324:0:428,setsar=1,split[a][b];"
-          f"[a]scale=1820:1024,crop={W}:{H},gblur=sigma=28,eq=brightness=-0.22:saturation=0.8,fps={FPS}[bg];"
+          f"[a]scale={k(1820)}:{H},crop={W}:{H},gblur=sigma={k(28)},eq=brightness=-0.22:saturation=0.8,fps={FPS}[bg];"
           f"[b]{fg}[fg];"
-          f"[bg][fg]overlay=0:380,drawbox=x=0:y=378:w={W}:h=2:color=white@0.8:t=fill,"
-          f"drawbox=x=0:y=704:w={W}:h=2:color=white@0.8:t=fill,"
+          f"[bg][fg]overlay=0:{k(380)},drawbox=x=0:y={k(378)}:w={W}:h={k(2)}:color=white@0.8:t=fill,"
+          f"drawbox=x=0:y={k(704)}:w={W}:h={k(2)}:color=white@0.8:t=fill,"
           + ",".join(texts) + "[v]")
     return render(name, "v2.mp4", ss, to, None, fc)
 
@@ -71,7 +74,7 @@ segs = []
 # 1) HOOK – berita Awani (anchor)
 segs.append(news("s1", 0.40, 11.0, [
     text(0.15, "Sindiket judi online", 170, 46, IT),
-    text(0.80, "388 ditahan.", 222, 104, BD),
+    text(0.80, "383 ditahan.", 222, 104, BD),
     text(3.0, "Ops Angsa  |  KL, Selangor, Pulau Pinang", 740, 28, IT),
 ], ("push", 1.0, 1.12, 10.6)))
 # 2-7) Explainer Radar Jenayah (video 1)
@@ -109,7 +112,37 @@ for i in range(1, len(segs)):
     fc.append(f"{la}[{i}:a]acrossfade=d={XF}:c1=tri:c2=tri[a{i}]")
     lv, la = f"[v{i}]", f"[a{i}]"
 fc.append(f"{lv}format=yuv420p[vo]")
+
+# Whoosh pada setiap transisi (dijana sendiri, tiada aset luar)
+import numpy as np, wave
+def make_whoosh(path, sr=44100, dur=0.7, peak=0.45, seed=0):
+    rng = np.random.default_rng(seed); n = int(sr * dur); t = np.arange(n) / sr
+    noise = rng.standard_normal(n)
+    # potongan lowpass bergerak: naik ke puncak kemudian turun
+    fc_ = 300 + 5200 * np.exp(-((t - peak) / 0.16) ** 2)
+    a = 1 - np.exp(-2 * np.pi * fc_ / sr); y = np.zeros(n); acc = 0.0
+    for i in range(n):
+        acc += a[i] * (noise[i] - acc); y[i] = acc
+    y = y - np.convolve(y, np.ones(64) / 64, "same")  # buang dengung rendah
+    env = np.where(t < peak, (t / peak) ** 2.2, np.exp(-(t - peak) / 0.09))
+    y = y * env; y /= np.abs(y).max()
+    pan = np.clip((t / dur), 0, 1)  # bergerak kiri -> kanan
+    st = np.stack([y * np.sqrt(1 - pan), y * np.sqrt(pan)], 1) * 0.9
+    with wave.open(path, "wb") as w:
+        w.setnchannels(2); w.setsampwidth(2); w.setframerate(sr)
+        w.writeframes((st * 32767).astype("<i2").tobytes())
+    return peak
+WH = f"{SEG}/whoosh.wav"; PEAK = make_whoosh(WH)
+n = len(segs); wh_idx = n
+inputs += ["-i", WH]
+times = [sum(d for _, d in segs[:i]) - i * XF + XF / 2 for i in range(1, n)]
+fc.append(f"[{wh_idx}:a]volume=0.55,asplit={len(times)}" + "".join(f"[w{j}]" for j in range(len(times))))
+for j, tt in enumerate(times):
+    ms = max(0, int((tt - PEAK) * 1000))
+    fc.append(f"[w{j}]adelay={ms}|{ms}[wd{j}]")
+fc.append(f"{la}" + "".join(f"[wd{j}]" for j in range(len(times)))
+          + f"amix=inputs={len(times)+1}:normalize=0:duration=first,alimiter=limit=0.95[ao]")
 subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", ";".join(fc),
-                "-map", "[vo]", "-map", la, "-c:v", "libx264", "-preset", "medium", "-crf", "19",
+                "-map", "[vo]", "-map", "[ao]", "-c:v", "libx264", "-preset", "medium", "-crf", "18",
                 "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", OUT], check=True)
 print("OK", OUT)
