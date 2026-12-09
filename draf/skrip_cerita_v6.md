@@ -4,7 +4,7 @@
 **Suara:** pembaca berita Astro AWANI (Feb 2026) di pembukaan, selepas itu suara ElevenLabs (Bahasa Melayu, nada pembaca berita)
 **Gaya sendiri:** latar gelap, aksen merah + kuning, tajuk serif tebal, lower-third merah, banyak zoom/punch-in, babak bertukar setiap 2–4 saat.
 
-**Alur cerita:** Feb 2026, polis serbu dan 388 ditangkap (Awani). Dis 2026, polis dedahkan modus "syarikat 8–5" (Kosmo, Sinar Harian, video 1). Penutup: syarikat atau aplikasi mana yang terlibat? Nama belum didedahkan.
+**Alur cerita:** Feb 2026, polis serbu dan 388 ditangkap (Awani). Dis 2026, polis dedahkan modus "syarikat 8–5" (Kosmo, Sinar Harian, video 1). Penutup: teaser untuk **Bahagian 2**, iaitu pendedahan syarikat dan aplikasi yang terlibat.
 
 ---
 
@@ -21,7 +21,7 @@
 | 7 | 0:32–0:36 | *"Polis turut merampas Lamborghini, BMW dan jam tangan mewah."* | Footage barang rampasan (video 2) + teks **LAMBORGHINI · BMW** | Punch + whoosh |
 | 8 | 0:36–0:40 | *"Aset lebih lapan puluh dua juta ringgit dibekukan dan disita."* | Pembilang **RM82.05 JUTA**, foto **Datuk M. Kumar** (Sinar Harian) dengan lower-third | Kiraan naik, Ken Burns |
 | 9 | 0:40–0:45 | *"Tahun ini sahaja, lapan belas ribu sembilan ratus sembilan puluh satu tangkapan judi. Lebih dua kali ganda tahun lalu."* | Carta bar 2024 / 2025 / 2026 | Bar naik satu demi satu |
-| 10 | 0:45–0:52 | *"Syarikat dan aplikasi mana yang terlibat? Setakat ini, polis belum dedahkan namanya. Ikuti kami untuk perkembangan seterusnya."* | Kad penutup: **"Syarikat apa? Aplikasi apa?"** dengan tanda soal besar, kemudian **"Ikuti untuk perkembangan"** | Glitch/zoom, kilat |
+| 10 | 0:45–0:52 | *"Syarikat dan aplikasi mana yang terlibat? Kami dedahkan dalam video seterusnya. Follow supaya tak terlepas."* | Kad teaser: **"Syarikat apa? Aplikasi apa?"**, logo kabur/blur dengan tanda soal besar, kemudian **"BAHAGIAN 2: AKAN DATANG"** + butang Follow | Glitch/zoom, kilat, bunyi hentakan |
 
 **Kredit sumber (kecil):** Astro AWANI · Kosmo! · Sinar Harian
 
@@ -35,7 +35,7 @@
 > Polis turut merampas Lamborghini, BMW dan jam tangan mewah.
 > Aset lebih lapan puluh dua juta ringgit dibekukan dan disita.
 > Tahun ini sahaja, lapan belas ribu sembilan ratus sembilan puluh satu tangkapan judi. Lebih dua kali ganda tahun lalu.
-> Syarikat dan aplikasi mana yang terlibat? Setakat ini, polis belum dedahkan namanya. Ikuti kami untuk perkembangan seterusnya.
+> Syarikat dan aplikasi mana yang terlibat? Kami dedahkan dalam video seterusnya. Follow supaya tak terlepas.
 
 ---
 
@@ -48,5 +48,5 @@
 
 ## Nota
 - **388 vs 383:** 388 ialah jumlah ditangkap semasa serbuan (kenyataan PDRM, Feb). Pada Dis, Kosmo melaporkan "kira-kira 383". Skrip ini guna **388** untuk bahagian Februari dan tidak mengulang angka itu di bahagian Disember, supaya tidak bercanggah.
-- **Nama syarikat/aplikasi:** tiada dalam mana-mana sumber. Skrip tidak meneka nama, dan tidak menjemput penonton meneka di ruangan komen, untuk elak risiko fitnah.
+- **Nama syarikat/aplikasi:** didedahkan dalam video seterusnya (Bahagian 2). Video ini hanya teaser, jadi tiada nama dipaparkan. Untuk Bahagian 2, pastikan nama disokong sumber rasmi (kenyataan polis/mahkamah/laporan media) dan gunakan perkataan seperti "didakwa" atau "dipercayai", untuk elak risiko fitnah.
 - Cadangan pindaan Akta Rumah Judi Terbuka 1953 digugurkan supaya video kekal ±52 saat. Boleh dimasukkan semula sebagai teks pada babak 9.
