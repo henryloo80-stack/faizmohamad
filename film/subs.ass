@@ -1,0 +1,23 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Narasi,Inter Medium,54,&H00FFFFFF,&H00FFFFFF,&H00602A0A,&H80000000,0,0,0,0,100,100,0,0,1,4,2,2,120,120,70,1
+Style: Dialog,Inter ExtraBold,58,&H0080F0FF,&H00FFFFFF,&H00000000,&H80000000,0,0,0,0,100,100,0,0,1,5,2,2,120,120,70,1
+Style: Tengah,Inter Medium,64,&H00FFFFFF,&H00FFFFFF,&H00602A0A,&H80000000,0,1,0,0,100,100,0,0,1,4,2,5,150,150,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.40,0:00:02.60,Tengah,,0,0,0,,{\fad(400,300)}Di tengah hutan hujan Malaysia...
+Dialogue: 0,0:00:02.70,0:00:04.80,Tengah,,0,0,0,,{\fad(300,300)}...sungai menyimpan satu rahsia.
+Dialogue: 0,0:00:05.80,0:00:10.70,Narasi,,0,0,0,,{\fad(300,300)}Empat sahabat. Satu kuasa: air sungai.
+Dialogue: 0,0:00:25.30,0:00:28.20,Dialog,,0,0,0,,{\fad(150,150)}DANIAL: Skuad Sungai, sedia beraksi!
+Dialogue: 0,0:00:28.40,0:00:31.00,Dialog,,0,0,0,,{\fad(150,150)}MIRA: Raksasa Banjir! Dia nak musnahkan kampung!
+Dialogue: 0,0:00:31.20,0:00:34.50,Dialog,,0,0,0,,{\fad(150,150)}ARIF & IMAN: Bersama, kita kembalikan sungai!
+Dialogue: 0,0:00:38.20,0:00:41.50,Narasi,,0,0,0,,{\fad(250,250)}Air terjun bergegar... sesuatu bangkit!
+Dialogue: 0,0:00:41.70,0:00:44.70,Dialog,,0,0,0,,{\fad(150,150)}IMAN: Tunggu! Dia bukan jahat... dia cuma kotor dan sedih!
+Dialogue: 0,0:00:44.90,0:00:47.70,Dialog,,0,0,0,,{\fad(150,150)}DANIAL: Mari kita bersihkan dia, semua!
+Dialogue: 0,0:00:48.80,0:00:53.80,Narasi,,0,0,0,,{\fad(300,400)}Bila sungai bersih, pelangi pun kembali.
