@@ -238,7 +238,7 @@ v1_clock = Clip(V1C, 17.0, 4.0)
 @scene(vt(9.95), vt(13.2), "zoom")
 def s3b(img, t, lt):
     fr = v1_clock.at(lt)
-    media = view(fr, (40, 300, 230), (20, 230, 330), ease(lt / 2.5))
+    media = view(fr, (40, 305, 230), (20, 300, 300), ease(lt / 2.5))
     backdrop(img, media); header(img, t, "MODUS OPERANDI")
     ktext(None, img, lt, 0.1, "Waktu pejabat", 265, SER_I, 70)
     ktext(None, img, lt, 0.4, "8 pagi – 5 petang.", 345, SER_B, 120, YEL)
@@ -272,7 +272,7 @@ v1_dept = Clip(V1C, 19.6, 4.0)
 def s5a(img, t, lt):
     fr = v1_dept.at(lt)
     D = vt(20.6) - vt(16.8)
-    media = view(fr, (40, 410, 190), (180, 410, 190), ease(lt / D))
+    media = view(fr, (20, 390, 230), (110, 390, 230), ease(lt / D))
     backdrop(img, media); header(img, t, "MODUS OPERANDI")
     ktext(None, img, lt, 0.1, "Tugasan dipecahkan:", 265, SER_I, 70)
     ktext(None, img, lt, 0.4, "Jabatan A → B", 345, SER_B, 130)
@@ -316,7 +316,7 @@ def s7(img, t, lt):
         p = ease((lt - lb) / 0.5); ov = fr.copy()
         cv2.rectangle(ov, (95, 596), (int(95 + 395 * p), 628), (245, 184, 0), -1)
         fr = cv2.addWeighted(ov, 0.45, fr, 0.55, 0)
-    media = view(fr, (80, 480, 420), (150, 540, 300), ease(lt / D))
+    media = view(fr, (90, 500, 280), (180, 560, 200), ease(lt / D))
     backdrop(img, media); header(img, t, "KENYATAAN PDRM")
     ktext(None, img, lt, 0.1, "Turut dirampas:", 265, SER_I, 70)
     ktext(None, img, lt, lb, "Lamborghini & BMW.", 345, SER_B, 120, YEL)
@@ -360,8 +360,7 @@ def s9a(img, t, lt):
         d.rounded_rectangle((60, y + 70, 60 + max(bw, 4), y + 150), 14, fill=col)
         if p > 0:
             s = f"{int(val * p):,}"
-            tx = min(60 + bw + 20, CW - fv.getlength(s) - 30)
-            d.text((tx, y + 66), s, font=fv, fill=WHITE if i < 2 else (15, 15, 15) if tx < 60 + bw else WHITE)
+            d.text((60 + fl.getlength(yr) + 30, y - 22), s, font=fv, fill=YEL if i == 2 else WHITE)
     d.text((60, CH - 80), "*setakat 7 Dis 2026", font=font(F + "Inter-Medium.otf", 30), fill=GREY)
     card(img, np.array(m.convert("RGB"))); credit(img, "Sumber: PDRM via Kosmo!, 8 Dis 2026")
 
@@ -485,12 +484,12 @@ def music(total):
 wav(f"{TMP}/whoosh.wav", whoosh()); wav(f"{TMP}/boom.wav", boom()); wav(f"{TMP}/music.wav", music(TOTAL))
 inputs = ["-ss", str(A_SS), "-t", f"{A:.3f}", "-i", V2C]
 if VO: inputs += ["-i", VO]
-else: inputs += ["-f", "lavfi", "-t", f"{VO_LEN:.2f}", "-i", "anullsrc=r=44100:cl=stereo"]
+else: inputs += ["-f", "lavfi", "-t", f"{VO_LEN * TEMPO:.2f}", "-i", "anullsrc=r=44100:cl=stereo"]
 inputs += ["-i", f"{TMP}/music.wav", "-i", f"{TMP}/whoosh.wav", "-i", f"{TMP}/boom.wav"]
 booms = [0.0, vt(2.3), vt(23.7), vt(43.4), vt(45.9)]
 fc = [f"[0:a]aresample={SR},aformat=channel_layouts=stereo,loudnorm=I=-15:TP=-1.5,aresample={SR}[an]",
       f"[1:a]aresample={SR},aformat=channel_layouts=stereo,atempo={TEMPO},loudnorm=I=-14:TP=-1.5,aresample={SR},adelay={int(VO0*1000)}|{int(VO0*1000)}[vo]",
-      "[an][vo]amix=inputs=2:normalize=0:duration=longest,asplit=2[sp][sc]",
+      f"[an][vo]amix=inputs=2:normalize=0:duration=longest,apad=whole_dur={TOTAL:.3f},asplit=2[sp][sc]",
       "[2:a]volume=0.22[mu]", "[mu][sc]sidechaincompress=threshold=0.04:ratio=6:attack=20:release=350[mud]",
       f"[3:a]volume=0.5,asplit={len(CUTS)}" + "".join(f"[w{j}]" for j in range(len(CUTS))),
       f"[4:a]volume=0.75,asplit={len(booms)}" + "".join(f"[b{j}]" for j in range(len(booms)))]
@@ -499,7 +498,7 @@ for j, c in enumerate(CUTS):
 for j, c in enumerate(booms):
     ms = int(c * 1000); fc.append(f"[b{j}]adelay={ms}|{ms}[bd{j}]")
 fc.append("[sp][mud]" + "".join(f"[wd{j}]" for j in range(len(CUTS))) + "".join(f"[bd{j}]" for j in range(len(booms)))
-          + f"amix=inputs={2 + len(CUTS) + len(booms)}:normalize=0:duration=first,alimiter=limit=0.95,atrim=0:{TOTAL:.3f}[ao]")
+          + f"amix=inputs={2 + len(CUTS) + len(booms)}:normalize=0:duration=longest,alimiter=limit=0.95,atrim=0:{TOTAL:.3f}[ao]")
 subprocess.run(["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", ";".join(fc), "-map", "[ao]",
                 "-c:a", "pcm_s16le", f"{TMP}/audio.wav"], check=True)
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{TMP}/video.mp4", "-i", f"{TMP}/audio.wav",
